@@ -2672,10 +2672,37 @@ td.amount-column,
   gap: var(--space-3);
 }
 
+.period-cycle-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .period-cycle {
   font-size: 13px;
   font-weight: 500;
   color: var(--color-muted);
+}
+
+.period-today-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--color-blade);
+  border-radius: var(--radius-pill);
+  background: var(--color-blade-wash);
+  color: var(--color-blade);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.period-today-button:hover {
+  background: var(--color-blade);
+  color: var(--color-blade-contrast);
 }
 
 .segmented.period-type {

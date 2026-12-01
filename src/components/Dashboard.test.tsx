@@ -415,4 +415,28 @@ describe('Dashboard', () => {
     expect(screen.getByRole('progressbar', { name: 'ความคืบหน้าการใช้งบประมาณเดือน' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'รายการวันนี้' })).toBeInTheDocument();
   });
+
+  it('shows a jump-to-current-month button when viewing another month', async () => {
+    const user = userEvent.setup();
+    const onFilterChange = vi.fn();
+
+    render(
+      <Dashboard
+        transactions={transactions}
+        categories={defaultCategories}
+        filter={{ type: 'month', year: 2024, month: 1 }}
+        paydayDay={1}
+        onFilterChange={onFilterChange}
+      />,
+    );
+
+    const jumpButton = screen.getByRole('button', { name: 'กลับไปเดือนนี้' });
+    expect(jumpButton).toBeInTheDocument();
+
+    await user.click(jumpButton);
+    expect(onFilterChange).toHaveBeenCalledTimes(1);
+    expect(onFilterChange).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'month' }),
+    );
+  });
 });

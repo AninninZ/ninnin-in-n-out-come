@@ -9,6 +9,7 @@ import {
   calculateTotals,
   splitVariableSpend,
   filterTransactionsByPeriod,
+  getMonthlyFilterForDate,
   getMonthlyPeriodRange,
   groupTransactionsByCategory,
   todayISO,
@@ -225,6 +226,43 @@ export function Dashboard({
     onFilterChange(shiftFilter(filter, direction));
   }
 
+  const currentTargetFilter = useMemo<PeriodFilter>(() => {
+    const now = new Date();
+    if (filter.type === 'day') {
+      return {
+        type: 'day',
+        year: now.getFullYear(),
+        month: now.getMonth() + 1,
+        day: now.getDate(),
+      };
+    }
+    if (filter.type === 'year') {
+      return {
+        type: 'year',
+        year: now.getFullYear(),
+        month: now.getMonth() + 1,
+      };
+    }
+    return getMonthlyFilterForDate(now, paydayDay);
+  }, [filter.type, paydayDay]);
+
+  const isCurrentPeriod =
+    filter.type === 'year'
+      ? filter.year === currentTargetFilter.year
+      : filter.type === 'day'
+        ? filter.year === currentTargetFilter.year &&
+          filter.month === currentTargetFilter.month &&
+          (filter.day ?? 1) === currentTargetFilter.day
+        : filter.year === currentTargetFilter.year &&
+          filter.month === currentTargetFilter.month;
+
+  const jumpToCurrentLabel =
+    filter.type === 'day'
+      ? 'กลับไปวันนี้'
+      : filter.type === 'year'
+        ? 'กลับไปปีนี้'
+        : 'กลับไปเดือนนี้';
+
   const periodTitle =
     filter.type === 'day'
       ? formatDayTitle(filter)
@@ -236,13 +274,24 @@ export function Dashboard({
     <section className="page-stack" aria-label="ภาพรวม">
       <header className="period-bar" aria-label="ตัวกรองช่วงเวลา">
         <div className="period-bar-top">
-          {filter.type === 'month' ? (
-            <span className="period-cycle">
-              รอบ {formatDateWithoutYear(monthlyPeriodRange.start)} – {formatDateWithoutYear(monthlyPeriodRange.end)}
-            </span>
-          ) : (
-            <span className="period-cycle">ภาพรวมเงินสด</span>
-          )}
+          <div className="period-cycle-group">
+            {filter.type === 'month' ? (
+              <span className="period-cycle">
+                รอบ {formatDateWithoutYear(monthlyPeriodRange.start)} – {formatDateWithoutYear(monthlyPeriodRange.end)}
+              </span>
+            ) : (
+              <span className="period-cycle">ภาพรวมเงินสด</span>
+            )}
+            {!isCurrentPeriod && (
+              <button
+                type="button"
+                className="period-today-button"
+                onClick={() => onFilterChange(currentTargetFilter)}
+              >
+                {jumpToCurrentLabel}
+              </button>
+            )}
+          </div>
           <div className="segmented period-type" role="group" aria-label="รูปแบบช่วงเวลา">
             {(['day', 'month', 'year'] as const).map((type) => (
               <button
