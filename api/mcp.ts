@@ -588,6 +588,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(200).json({ jsonrpc: '2.0', id, result: { prompts: [] } });
       }
 
+      if (!userKey && !(process.env.SUPABASE_USER_EMAIL && process.env.SUPABASE_USER_PASSWORD)) {
+        return res.status(401).json({
+          jsonrpc: '2.0',
+          id,
+          error: {
+            code: -32000,
+            message: 'Unauthorized: Invalid or missing API Key. Go to NinJahMajod Settings to generate your Voice MCP Key.',
+          },
+          message: 'Unauthorized: Invalid or missing API Key. Go to NinJahMajod Settings to generate your Voice MCP Key.',
+        });
+      }
+
       const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
       const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
       const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';

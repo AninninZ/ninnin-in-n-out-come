@@ -289,7 +289,11 @@ export function Dashboard({
               {safeToSpend.isOverBudget ? 'เกินงบแล้ว' : 'ใช้ได้สบาย'}
             </span>
             <span className="safe-to-spend-countdown">
-              เหลืออีก {safeToSpend.daysRemaining} วันก่อนเงินเดือนออก
+              {safeToSpend.periodStatus === 'past'
+                ? 'จบรอบเดือนนี้แล้ว'
+                : safeToSpend.periodStatus === 'future'
+                  ? `ทั้งรอบมี ${safeToSpend.daysRemaining} วัน`
+                  : `เหลืออีก ${safeToSpend.daysRemaining} วันก่อนเงินเดือนออก`}
             </span>
           </div>
           <div className="safe-to-spend-main">

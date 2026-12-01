@@ -490,6 +490,26 @@ describe('finance domain', () => {
     expect(result.dailySafeToSpend).toBe(0);
     expect(result.remainingPool).toBe(-1000);
     expect(result.isOverBudget).toBe(true);
+    expect(result.periodStatus).toBe('current');
+  });
+
+  it('scopes safe to spend to the selected future month instead of counting from today', () => {
+    const range = { start: '2027-01-01', end: '2027-01-31' };
+    const result = calculateSafeToSpend(31000, 0, 0, range, '2026-12-01');
+
+    expect(result.periodStatus).toBe('future');
+    expect(result.daysRemaining).toBe(31);
+    expect(result.dailySafeToSpend).toBe(1000);
+  });
+
+  it('marks past months as completed with 0 days remaining and 0 daily allowance', () => {
+    const range = { start: '2026-11-01', end: '2026-11-30' };
+    const result = calculateSafeToSpend(15000, 9000, 10000, range, '2026-12-01');
+
+    expect(result.periodStatus).toBe('past');
+    expect(result.daysRemaining).toBe(0);
+    expect(result.dailySafeToSpend).toBe(0);
+    expect(result.remainingPool).toBe(6000);
   });
   it('reports spending under plan when actual trails the even burn-down', () => {
     const range = { start: '2026-09-01', end: '2026-09-30' };

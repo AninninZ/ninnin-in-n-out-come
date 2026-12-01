@@ -128,6 +128,8 @@ export function getMonthlyPeriodRange(year: number, month: number, paydayDay = 1
   };
 }
 
+export type PeriodStatus = 'past' | 'current' | 'future';
+
 export type SafeToSpendInfo = {
   dailySafeToSpend: number;
   daysRemaining: number;
@@ -135,6 +137,7 @@ export type SafeToSpendInfo = {
   totalPool: number;
   percentUsed: number;
   isOverBudget: boolean;
+  periodStatus: PeriodStatus;
 };
 
 export type SpendPace = {
@@ -253,14 +256,28 @@ export function calculateSafeToSpend(
       totalPool: 0,
       percentUsed: 0,
       isOverBudget: false,
+      periodStatus: 'current',
     };
   }
 
-  const endDate = new Date(`${periodRange.end}T23:59:59`);
+  const msPerDay = 1000 * 60 * 60 * 24;
+  const startDate = new Date(`${periodRange.start}T00:00:00`);
+  const endDate = new Date(`${periodRange.end}T00:00:00`);
   const todayDate = new Date(`${today}T00:00:00`);
-  const diffMs = endDate.getTime() - todayDate.getTime();
-  const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-  const daysRemaining = diffDays > 0 ? diffDays : 1;
+
+  let periodStatus: PeriodStatus = 'current';
+  let daysRemaining: number;
+
+  if (todayDate.getTime() < startDate.getTime()) {
+    periodStatus = 'future';
+    daysRemaining = Math.max(1, Math.round((endDate.getTime() - startDate.getTime()) / msPerDay) + 1);
+  } else if (todayDate.getTime() > endDate.getTime()) {
+    periodStatus = 'past';
+    daysRemaining = 0;
+  } else {
+    periodStatus = 'current';
+    daysRemaining = Math.max(1, Math.round((endDate.getTime() - todayDate.getTime()) / msPerDay) + 1);
+  }
 
   const hasPlannedBudget = plannedBudget > 0;
   const totalPool = hasPlannedBudget ? plannedBudget : Math.max(0, totalBalance + totalExpense);
@@ -268,7 +285,7 @@ export function calculateSafeToSpend(
   const isOverBudget = remainingPool < 0;
 
   const safeRemaining = Math.max(0, remainingPool);
-  const dailySafeToSpend = Math.round(safeRemaining / daysRemaining);
+  const dailySafeToSpend = daysRemaining > 0 ? Math.round(safeRemaining / daysRemaining) : 0;
   const percentUsed =
     totalPool > 0 ? Math.min(100, Math.round((totalExpense / totalPool) * 100)) : 0;
 
@@ -279,6 +296,7 @@ export function calculateSafeToSpend(
     totalPool,
     percentUsed,
     isOverBudget,
+    periodStatus,
   };
 }
 
